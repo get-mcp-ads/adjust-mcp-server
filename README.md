@@ -33,6 +33,7 @@ Run locally with your own Adjust API token and a client that supports stdio MCP,
 - `adjust_get_catalog` lists `daus`, `waus` and `maus` among the example metrics.
 - `adjust_run_report` and `adjust_compare_periods` refuse the singular names `dau`, `wau` and `mau` before any request and name the native slug, instead of returning Adjust's bare HTTP 400.
 - A report that reads active users warns that week, month and total values are Adjust's averages of daily values, not unique users. The report is not marked partial for it.
+- Update the lockfile to `hono` 4.13.24, `@hono/node-server` 2.1.11 and `cross-spawn` 7.1.2, which fix the advisories GHSA-ghv9-86vm-4v8m, GHSA-jpvv-r467-5p4w and GHSA-4m76-xfj5-7975 among others. `npm audit --omit=dev` reports no vulnerability again.
 
 **Earlier releases**
 
