@@ -6,7 +6,7 @@
 import { z, ZodError } from "zod";
 import { ADJUST_DOCS } from "../../core/hosts.js";
 import type { ToolShape } from "../../tool-quality.js";
-import { ADJUST_DIMENSIONS, ADJUST_OS_NAMES, ADJUST_RATE_LIMIT, ADJUST_STANDARD_METRICS } from "./catalog.js";
+import { ADJUST_ACTIVE_USERS_NOTE, ADJUST_DIMENSIONS, ADJUST_OS_NAMES, ADJUST_RATE_LIMIT, ADJUST_STANDARD_METRICS } from "./catalog.js";
 import { AdjustClient, AdjustError, APP_TOKEN_PATTERN, type AdjustEnvironment, type AdjustReportQuery } from "./client.js";
 
 export type ToolResult = { content: { type: "text"; text: string }[]; isError?: boolean };
@@ -105,7 +105,7 @@ export function registerAdjustReads(collector: Collector, config: AdjustToolConf
     appToken: args.appToken, environment, dimensions: ADJUST_DIMENSIONS, exampleMetrics: ADJUST_STANDARD_METRICS,
     eventMetrics: await client.events(String(args.appToken)), documentation: ADJUST_DOCS,
     workflows: { listEvents: "adjust_list_events", runReport: "adjust_run_report", comparePeriods: "adjust_compare_periods" },
-    notes: ["Use an event's activityMetric for its ordinary activity count; a base event slug alone is not a metric ID.", "Use revenue for total in-app revenue and all_revenue for combined in-app and ad revenue; always set currency.", "ROAS and ROI are native fractions: 0.4 means 40%.", "Native event slugs depend on the application.", "Standard metrics are examples, not a guarantee of account access.", "Do not add Adjust-attributed results to overlapping platform conversions.", "Spend present in Adjust and an ad platform must not be counted twice.", ADJUST_RATE_LIMIT],
+    notes: ["Use an event's activityMetric for its ordinary activity count; a base event slug alone is not a metric ID.", "Use revenue for total in-app revenue and all_revenue for combined in-app and ad revenue; always set currency.", "ROAS and ROI are native fractions: 0.4 means 40%.", "Native event slugs depend on the application.", ADJUST_ACTIVE_USERS_NOTE, "Standard metrics are examples, not a guarantee of account access.", "Do not add Adjust-attributed results to overlapping platform conversions.", "Spend present in Adjust and an ad platform must not be counted twice.", ADJUST_RATE_LIMIT],
   }));
 
   register("adjust_run_report", "Read an attribution/performance report for one allowlisted Adjust app. Preserves native totals, warnings, attribution options, currency and UTC offset. Missing metrics are null; ratios are native fractions. A truncated or partial result is not a complete extraction.", ADJUST_REPORT_SHAPE, async args => client.report(args as AdjustReportQuery));

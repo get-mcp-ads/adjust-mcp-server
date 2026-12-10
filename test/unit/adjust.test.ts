@@ -203,6 +203,19 @@ describe("report semantics", () => {
     const report = await client(fetcher).report({ ...query, cohortMaturity: "mature" });
     expect(report.warnings.join(" ")).toContain("immature cohorts");
   });
+  it("refuses singular active-user names with the native slug, before any provider call", async () => {
+    const fetcher = vi.fn();
+    await expect(client(fetcher).report({ ...query, metrics: ["installs", "DAU", "mau"] })).rejects.toThrow("Adjust names active users daus, maus, not DAU, mau.");
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+  it("reads active users and says their wide rows and totals are averages, without marking the report partial", async () => {
+    const fetcher = vi.fn().mockResolvedValue(Response.json({ rows: [{ app_token: "pilot-app", month: "2026-10-01", installs: 2, daus: 0.0968, maus: 1.2903 }], totals: { installs: 2, daus: 0.0968, maus: 1.2903 }, warnings: [] }));
+    const report = await client(fetcher).report({ ...query, dimensions: ["month"], metrics: ["installs", "daus", "maus"] });
+    expect(new URL(String(fetcher.mock.calls[0][0])).searchParams.get("metrics")).toBe("installs,daus,maus");
+    expect(report.totals).toEqual({ installs: 2, daus: 0.0968, maus: 1.2903 });
+    expect(report.warnings.join(" ")).toContain("not unique users");
+    expect(report.partial).toBe(false);
+  });
   it("warns when money metrics have no explicit currency", async () => {
     const fetcher = vi.fn().mockResolvedValue(Response.json({ rows: [], totals: { revenue: 10 }, warnings: [] }));
     const report = await client(fetcher).report({ ...query, metrics: ["revenue"] });
@@ -355,7 +368,7 @@ describe("MCP tools", () => {
   it("lists the catalog with event metrics scoped to the application and no hosted workflows", async () => {
     const fetcher = vi.fn().mockResolvedValue(Response.json([{ id: "qa_purchase", name: "Purchase", app_token: ["pilot-app"], app_token_x_event_tokens_mapping: { "pilot-app": ["public-event"] } }])); vi.stubGlobal("fetch", fetcher);
     const catalog = data(await collect().tool("adjust_get_catalog").handler({ appToken: "pilot-app" }));
-    expect(catalog.dimensions).toHaveLength(35); expect(catalog.exampleMetrics).toHaveLength(12);
+    expect(catalog.dimensions).toHaveLength(35); expect(catalog.exampleMetrics).toHaveLength(15);
     expect(catalog.eventMetrics.map((event: { activityMetric: string }) => event.activityMetric)).toEqual(["qa_purchase_events"]);
     expect(JSON.stringify(catalog)).not.toMatch(/getmcpads|sheet|business_review|snapshot/i);
   });

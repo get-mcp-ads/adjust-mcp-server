@@ -8,7 +8,7 @@
  */
 import { ADJUST_API_ORIGIN, assertAllowedApiUrl } from "../../core/hosts.js";
 import { isRedirect, NO_REDIRECT } from "../../core/redirects.js";
-import { ADJUST_DIMENSIONS, ADJUST_OS_NAMES } from "./catalog.js";
+import { ADJUST_ACTIVE_USER_SLUGS, ADJUST_ACTIVE_USERS_NOTE, ADJUST_DIMENSIONS, ADJUST_OS_NAMES } from "./catalog.js";
 
 export class AdjustError extends Error {
   constructor(readonly status: number, message: string, readonly retryAfterSeconds?: number) {
@@ -260,6 +260,8 @@ export class AdjustClient {
     if (!calendarDate(input.startDate) || !calendarDate(input.endDate) || input.startDate > input.endDate) throw new AdjustError(400, "Choose real reporting dates in chronological order.");
     if (!Array.isArray(input.dimensions) || !input.dimensions.length || input.dimensions.length > 12 || input.dimensions.some(value => !(ADJUST_DIMENSIONS as readonly string[]).includes(value))) throw new AdjustError(400, "Choose 1 to 12 documented Adjust dimensions.");
     if (!Array.isArray(input.metrics) || !input.metrics.length || input.metrics.length > 30 || input.metrics.some(value => typeof value !== "string" || !metricIdentifier.test(value) || value.length > 120 || value.trim() !== value || (ADJUST_DIMENSIONS as readonly string[]).includes(value))) throw new AdjustError(400, "Choose 1 to 30 exact Adjust metric slugs, distinct from dimensions.");
+    const singular = input.metrics.filter(value => Object.hasOwn(ADJUST_ACTIVE_USER_SLUGS, value.toLowerCase()));
+    if (singular.length) throw new AdjustError(400, `Adjust names active users ${singular.map(value => ADJUST_ACTIVE_USER_SLUGS[value.toLowerCase()]).join(", ")}, not ${singular.join(", ")}.`);
     // app_token is always requested, so every returned row can be checked against the scope.
     const dimensions = [...new Set(["app_token", ...input.dimensions])], metrics = [...new Set(input.metrics)];
     const limit = input.limit ?? 1000;
@@ -333,6 +335,7 @@ export class AdjustClient {
     // The Report Service documents no pagination. Unknown pagination metadata means rows may be missing.
     if (payload.pagination !== undefined && payload.pagination !== null) warnings.push("Adjust returned pagination metadata without a verified pagination contract. The extraction is incomplete.");
     const partial = truncated || warnings.length > 0;
+    if (metrics.some(metric => ["daus", "waus", "maus"].includes(metric))) warnings.push(ADJUST_ACTIVE_USERS_NOTE);
     if (attribution.cohortMaturity === "mature") warnings.push("Adjust can return zero for immature cohorts in mature mode. Cohort maturity must be considered before interpreting a zero.");
     return { appToken: input.appToken, environment, dateRange: { start: input.startDate, end: input.endDate }, dimensions, metrics,
       currency: input.currency ?? null, utcOffset, attribution, osNames, filters: structuredClone(input.filters ?? []), rows: normalized.slice(0, limit), totals,

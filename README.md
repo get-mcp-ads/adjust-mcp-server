@@ -151,7 +151,7 @@ Every tool is listed below. See [server-card.json](server-card.json) for complet
 | --- | --- |
 | `adjust_list_apps` | List the allowlisted apps the API token can read, with native currency, configured operating systems and any configured token Adjust did not return |
 | `adjust_list_events` | Discover event slugs, activity-count metric IDs and app-specific event tokens for one app |
-| `adjust_get_catalog` | Read the 35 documented dimensions, 12 example metrics and the event metrics of one app |
+| `adjust_get_catalog` | Read the 35 documented dimensions, 15 example metrics (active users included) and the event metrics of one app |
 | `adjust_run_report` | Run an attribution and performance report for one app, with native totals, warnings and measurement settings |
 | `adjust_compare_periods` | Compare two equal-length periods for one app with identical settings, using native totals |
 
