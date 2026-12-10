@@ -1,6 +1,6 @@
 {
   "name": "@getmcpads/adjust-mcp-server",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "mcpName": "com.getmcpads/adjust",
   "description": "Adjust MCP server: 5 read tools, 0 write tools. Read-only reporting for allowlisted apps.",
   "license": "Apache-2.0",

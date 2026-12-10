@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.3 - 2026-12-10 - Active user metrics
+- `adjust_get_catalog` lists `daus`, `waus` and `maus` among the example metrics.
+- `adjust_run_report` and `adjust_compare_periods` refuse the singular names `dau`, `wau` and `mau` before any request and name the native slug, instead of returning Adjust's bare HTTP 400.
+- A report that reads active users warns that week, month and total values are Adjust's averages of daily values, not unique users. The report is not marked partial for it.
+
 ## 1.0.2 - 2026-11-08 - Maintainer metadata update
 - List the getmcpads team as maintainer in `package.json`, the README and `SOURCE_SYNC.md`.
 - No change to tools, parameters, descriptions or runtime behaviour.

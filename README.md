@@ -28,15 +28,17 @@ Run locally with your own Adjust API token and a client that supports stdio MCP,
 ## What's new
 
 <!-- release-history:start -->
-**[v1.0.2: Maintainer metadata update](https://github.com/get-mcp-ads/adjust-mcp-server/releases/tag/v1.0.2) · November 8, 2026**
+**[v1.0.3: Active user metrics](https://github.com/get-mcp-ads/adjust-mcp-server/releases/tag/v1.0.3) · December 10, 2026**
 
-- List the getmcpads team as maintainer in `package.json`, the README and `SOURCE_SYNC.md`.
-- No change to tools, parameters, descriptions or runtime behaviour.
+- `adjust_get_catalog` lists `daus`, `waus` and `maus` among the example metrics.
+- `adjust_run_report` and `adjust_compare_periods` refuse the singular names `dau`, `wau` and `mau` before any request and name the native slug, instead of returning Adjust's bare HTTP 400.
+- A report that reads active users warns that week, month and total values are Adjust's averages of daily values, not unique users. The report is not marked partial for it.
 
 **Earlier releases**
 
 | Version | Date | Highlights |
 | --- | --- | --- |
+| 1.0.2 | November 8, 2026 | Maintainer metadata update |
 | 1.0.1 | October 26, 2026 | Zod 4 security update |
 | 1.0.0 | October 23, 2026 | First standalone release |
 
@@ -54,7 +56,7 @@ This is the first release. It requires Node.js 22.23.4, 24.22.1, 26.12.1 or a ne
 This is a GitHub source release. npm and MCP Registry versions are published separately. The commands below select this exact version; unpinned `npx` examples later in this document select the version currently available on npm.
 
 ```bash
-git clone --branch v1.0.2 --depth 1 https://github.com/get-mcp-ads/adjust-mcp-server.git
+git clone --branch v1.0.3 --depth 1 https://github.com/get-mcp-ads/adjust-mcp-server.git
 cd adjust-mcp-server
 npm ci
 npm run build

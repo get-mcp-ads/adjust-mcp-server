@@ -2,7 +2,7 @@
   "serverInfo": {
     "name": "@getmcpads/adjust-mcp-server",
     "title": "Adjust MCP server: 5 read tools, 0 write tools. Read-only reporting for allowlisted apps.",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "websiteUrl": "https://www.getmcpads.com/tools/adjust",
     "icons": [
       {
